@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>近畿学生野球連盟3部 リーグ戦（全8試合・9イニング制）</title>
+  <title>近畿学生野球連盟 3部リーグ戦</title>
   <style>
     /* =====================================================================
        1. 全体レイアウト（iPhone SE 375x667 / 100dvh 1画面収まり設計）
@@ -16,7 +16,7 @@
 
     html, body {
       width: 100%;
-      height: 100vh;
+      height: 100%;
       height: 100dvh;
       overflow: hidden;
       background-color: #050811;
@@ -26,6 +26,185 @@
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px 3px;
+      gap: 2.5px;
+      background: linear-gradient(180deg, #0d1526 0%, #060a14 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* =====================================================================
+       2. スコアボード＆常時表示「試合開始」ヘッダー（深緑地に白文字）
+       ===================================================================== */
+    .scoreboard {
+      flex-shrink: 0;
+      background: #0c3b20;
+      color: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 2px 3px;
+      box-shadow: 0 2px 0 #020617;
+    }
+
+    .sb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      font-size: 8.5px;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .inning-tag {
+      background: #062413;
+      color: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: 4px;
+      padding: 1.5px 3px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .game-counter {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 7.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .bso-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .bso-unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .lamp {
+      display: inline-block;
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: #14532d;
+      border: 1px solid #a7f3d0;
+    }
+    .lamp.b-on { background: #4ade80; box-shadow: 0 0 4px #4ade80; }
+    .lamp.s-on { background: #facc15; box-shadow: 0 0 4px #facc15; }
+    .lamp.o-on { background: #f87171; box-shadow: 0 0 4px #f87171; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .audio-label {
+      font-size: 7px;
+      padding: 1.5px 2.5px;
+      border-radius: 3px;
+      background: #062413;
+      border: 1px solid #86efac;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .audio-label.playing {
+      color: #86efac;
+      border-color: #4ade80;
+    }
+    .audio-label.muted {
+      color: #cbd5e1;
+      border-color: #64748b;
+    }
+
+    .mini-btn {
+      font-family: inherit;
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 2px 3.5px;
+      border-radius: 3px;
+      border: 1px solid #ffffff;
+      background: #15803d;
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:active {
+      transform: translateY(1px);
+    }
+
+    .mini-btn-start {
+      background: linear-gradient(180deg, #16a34a 0%, #14532d 100%);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 1px 0 #022c22;
+    }
+
+    .score-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 8px;
+      line-height: 1.08;
+      text-align: center;
+      background: #0c3b20;
+      color: #ffffff;
+    }
+
+    .score-table th,
+    .score-table td {
+      border: 1px solid #4ade80;
+      padding: 1px 0;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .score-table th {
+      background: #072916;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .team-cell {
+      text-align: left !important;
+      padding-left: 3px !important;
+      width: 54px !important;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #ffffff !important;
+    }
+
+    .nara-color { color: #ffffff !important; }
+    .opp-color { color: #ffffff !important; }
+
+    .sum-cell {
+      background: #072916;
+      color: #ffffff !important;
+      font-weight: 700;
+      width: 17px !important;
     }
 
     #app {
@@ -44,12 +223,13 @@
     }
 
     /* =====================================================================
-       2. スコアボード＆リーグ情報バー
+       2. スコアボード＆常時表示「試合開始」ヘッダー（深緑地に白文字）
        ===================================================================== */
     .scoreboard {
       flex-shrink: 0;
-      background: #111827;
-      border: 1.5px solid #cbd5e1;
+      background: #0c3b20;
+      color: #ffffff;
+      border: 1.5px solid #e2e8f0;
       border-radius: 5px;
       padding: 2.5px 4px;
       box-shadow: 0 2px 0 #020617;
@@ -59,86 +239,91 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
-      font-size: 9.5px;
+      gap: 2.5px;
+      font-size: 9px;
       line-height: 1.1;
       margin-bottom: 2.5px;
     }
 
     .inning-tag {
-      background: #1e3a8a;
-      color: #fde047;
-      border: 1px solid #93c5fd;
+      background: #062413;
+      color: #ffffff;
+      border: 1px solid #86efac;
       border-radius: 4px;
-      padding: 1.5px 4px;
+      padding: 1.5px 3.5px;
       font-weight: 700;
       white-space: nowrap;
     }
 
     .game-counter {
-      color: #93c5fd;
+      color: #ffffff;
       font-weight: 700;
-      font-size: 8.5px;
+      font-size: 8px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .bso-bar {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
     }
 
     .bso-unit {
       display: inline-flex;
       align-items: center;
-      gap: 1.5px;
+      gap: 1px;
     }
 
     .lamp {
       display: inline-block;
-      width: 6.5px;
-      height: 6.5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #334155;
-      border: 1px solid #64748b;
+      background: #14532d;
+      border: 1px solid #a7f3d0;
     }
-    .lamp.b-on { background: #22c55e; box-shadow: 0 0 4px #22c55e; }
-    .lamp.s-on { background: #eab308; box-shadow: 0 0 4px #eab308; }
-    .lamp.o-on { background: #ef4444; box-shadow: 0 0 4px #ef4444; }
+    .lamp.b-on { background: #4ade80; box-shadow: 0 0 4px #4ade80; }
+    .lamp.s-on { background: #facc15; box-shadow: 0 0 4px #facc15; }
+    .lamp.o-on { background: #f87171; box-shadow: 0 0 4px #f87171; }
 
-    .audio-box {
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 2.5px;
+      flex-shrink: 0;
     }
 
     .audio-label {
-      font-size: 8px;
-      padding: 1px 3.5px;
+      font-size: 7.5px;
+      padding: 1.5px 3px;
       border-radius: 3px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      color: #fde68a;
+      background: #062413;
+      border: 1px solid #86efac;
+      color: #ffffff;
       white-space: nowrap;
     }
     .audio-label.playing {
-      color: #4ade80;
-      border-color: #22c55e;
+      color: #86efac;
+      border-color: #4ade80;
     }
     .audio-label.muted {
-      color: #94a3b8;
-      border-color: #475569;
+      color: #cbd5e1;
+      border-color: #64748b;
     }
 
     .mini-btn {
       font-family: inherit;
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 700;
-      padding: 1.5px 4.5px;
+      padding: 2px 4.5px;
       border-radius: 3px;
-      border: 1px solid #e2e8f0;
-      background: #2563eb;
+      border: 1px solid #ffffff;
+      background: #15803d;
       color: #ffffff;
       cursor: pointer;
       white-space: nowrap;
@@ -147,24 +332,34 @@
       transform: translateY(1px);
     }
 
+    .mini-btn-start {
+      background: linear-gradient(180deg, #16a34a 0%, #14532d 100%);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 1px 0 #022c22;
+    }
+
     .score-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 8.5px;
       line-height: 1.08;
       text-align: center;
+      background: #0c3b20;
+      color: #ffffff;
     }
 
     .score-table th,
     .score-table td {
-      border: 1px solid #334155;
+      border: 1px solid #4ade80;
       padding: 1px 0.5px;
       min-width: 12px;
+      color: #ffffff;
     }
 
     .score-table th {
-      background: #1e293b;
-      color: #93c5fd;
+      background: #072916;
+      color: #ffffff;
       font-weight: 700;
     }
 
@@ -174,14 +369,15 @@
       min-width: 66px !important;
       font-weight: 700;
       white-space: nowrap;
+      color: #ffffff !important;
     }
 
-    .nara-color { color: #93c5fd; }
-    .opp-color { color: #fde047; }
+    .nara-color { color: #ffffff !important; }
+    .opp-color { color: #ffffff !important; }
 
     .sum-cell {
-      background: #0f172a;
-      color: #facc15;
+      background: #072916;
+      color: #ffffff !important;
       font-weight: 700;
       min-width: 16px !important;
     }
@@ -353,7 +549,79 @@
       font-weight: 700;
     }
 
-    /* 試合終了時の他1カード結果＆休養節＆次戦オーバーレイ */
+    /* 星取表（5×5マトリクス） */
+    .matrix-section {
+      margin-top: 6px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 8.5px;
+      table-layout: fixed;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      border: 1px solid #334155;
+      padding: 2.5px 1px;
+      white-space: nowrap;
+    }
+
+    .matrix-table th {
+      background: #1e293b;
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .matrix-row-head {
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .matrix-diag {
+      background: #020617;
+      color: #475569;
+    }
+
+    .mark-win { color: #f87171; font-weight: 700; }
+    .mark-loss { color: #60a5fa; font-weight: 700; }
+    .mark-tie { color: #fde047; font-weight: 700; }
+
+    /* シーズン終了時 優勝バナー＆全画面紙吹雪キャンバス */
+    .champion-banner {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #78350f 100%);
+      border: 2px solid #fde047;
+      border-radius: 5px;
+      padding: 5px 6px;
+      margin-bottom: 5px;
+      text-align: center;
+      color: #fef08a;
+      font-weight: 700;
+      font-size: 11.5px;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+      letter-spacing: 0.04em;
+    }
+
+    .champion-sub {
+      font-size: 8.5px;
+      color: #ffffff;
+      margin-top: 1.5px;
+      font-weight: 400;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* 試合終了時の自戦結果＋他1カード結果＋休養節オーバーレイ */
     .result-overlay {
       position: absolute;
       inset: 2px;
@@ -453,12 +721,6 @@
       grid-template-columns: 1fr;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-    }
-
     .row-5 {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -492,7 +754,6 @@
     .btn-top-order { background: #1d4ed8; }
     .btn-start-game { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); }
     .btn-next-game { background: #059669; }
-    .btn-reset-data { background: #991b1b; }
 
     .btn-swing {
       width: 100%;
@@ -530,18 +791,19 @@
 </head>
 <body>
   <div id="app">
-    <!-- スコアボード -->
+    <!-- スコアボード＆常時表示「試合開始」ヘッダー -->
     <header class="scoreboard">
       <div class="sb-top">
         <div class="inning-tag" id="inningTag">1回表</div>
-        <div class="game-counter" id="gameCounter">第1/8戦 vs東大阪(先攻)</div>
+        <div class="game-counter" id="gameCounter">第1/8節 vs東大阪(先攻)</div>
         <div class="bso-bar">
           <span class="bso-unit">B<i class="lamp" id="lampB1"></i><i class="lamp" id="lampB2"></i><i class="lamp" id="lampB3"></i></span>
           <span class="bso-unit">S<i class="lamp" id="lampS1"></i><i class="lamp" id="lampS2"></i></span>
           <span class="bso-unit">O<i class="lamp" id="lampO1"></i><i class="lamp" id="lampO2"></i></span>
         </div>
-        <div class="audio-box">
-          <span class="audio-label" id="audioLabel">音ON:待機</span>
+        <div class="header-actions">
+          <button type="button" class="mini-btn mini-btn-start" id="btnHeaderStart">試合開始</button>
+          <span class="audio-label" id="audioLabel">音ON</span>
           <button type="button" class="mini-btn" id="btnSoundToggle">音切替</button>
         </div>
       </div>
@@ -557,7 +819,7 @@
         </thead>
         <tbody id="scoreTbody">
           <tr id="rowTop">
-            <td class="team-cell nara-color" id="labelTop">奈良大(先)</td>
+            <td class="team-cell nara-color" id="labelTop">奈良大</td>
             <td id="t-0"></td><td id="t-1"></td><td id="t-2"></td>
             <td id="t-3"></td><td id="t-4"></td><td id="t-5"></td>
             <td id="t-6"></td><td id="t-7"></td><td id="t-8"></td>
@@ -565,7 +827,7 @@
             <td class="sum-cell" id="t-hits">0</td>
           </tr>
           <tr id="rowBottom">
-            <td class="team-cell opp-color" id="labelBottom">東大阪(後)</td>
+            <td class="team-cell opp-color" id="labelBottom">東大阪大</td>
             <td id="b-0"></td><td id="b-1"></td><td id="b-2"></td>
             <td id="b-3"></td><td id="b-4"></td><td id="b-5"></td>
             <td id="b-6"></td><td id="b-7"></td><td id="b-8"></td>
@@ -579,7 +841,7 @@
     <!-- メインビューエリア -->
     <main class="main-panel">
       <div class="view-bar">
-        <div class="ticker" id="ticker">近畿学生野球連盟3部 リーグ戦開幕！（全8試合）</div>
+        <div class="ticker" id="ticker">近畿学生野球連盟 3部リーグ戦開幕！（全8試合）</div>
         <div class="tab-group">
           <button type="button" class="tab-btn active" id="tabField">球場</button>
           <button type="button" class="tab-btn" id="tabStandings">順位</button>
@@ -593,7 +855,7 @@
 
         <!-- 試合終了時：自戦結果＋他1カード結果＋休養節オーバーレイ -->
         <div class="result-overlay hidden" id="resultOverlay">
-          <div class="res-header" id="resHeader">第1/8戦 試合結果</div>
+          <div class="res-header" id="resHeader">第1/8節 試合結果</div>
           <div class="res-main" id="resMain">奈良大学 0 - 0 東大阪大学</div>
           <div class="other-cards-box">
             <div class="other-cards-title">同節 他カード結果・休養節</div>
@@ -607,8 +869,13 @@
         </div>
       </div>
 
-      <!-- 5大学順位表ビュー -->
+      <!-- 5大学順位表＆星取表ビュー -->
       <div class="data-sheet hidden" id="stageStandings">
+        <div class="champion-banner hidden" id="championBanner">
+          <div id="championTitle">🏆 奈良大学 優勝！ 🏆</div>
+          <div class="champion-sub" id="championSub">近畿学生野球連盟 3部リーグ戦 全日程終了</div>
+        </div>
+
         <div class="sheet-title">
           <span>近畿学生3部 5大学順位表（各校8試合）</span>
           <span id="seasonProgressLabel">0/8試合</span>
@@ -630,6 +897,18 @@
           </thead>
           <tbody id="standingsTbody"></tbody>
         </table>
+
+        <!-- 星取表（1文字表記：奈・羽・兵・東・太） -->
+        <div class="matrix-section">
+          <div class="sheet-title">
+            <span>星取表（○勝 ●敗 △分）</span>
+            <span>各カード2試合制</span>
+          </div>
+          <table class="matrix-table" id="headToHeadTable">
+            <thead id="headToHeadThead"></thead>
+            <tbody id="headToHeadTbody"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- 個人成績ビュー -->
@@ -654,7 +933,7 @@
     <!-- コントロールパネル -->
     <section class="control-panel">
       <div class="info-strip">
-        <span id="roleInfo">第1/8戦: vs 東大阪大（1戦目・先攻）</span>
+        <span id="roleInfo">第1/8節: vs 東大阪大（1戦目・先攻）</span>
         <span id="batterInfo">打: 1.佐藤</span>
         <span id="pitcherInfo">投: 松本</span>
       </div>
@@ -678,10 +957,9 @@
         <button type="button" class="g-btn btn-pitch p-in" data-pattern="inside"><span>内角主体</span></button>
       </div>
 
-      <!-- 試合終了後：次の試合 / リーグ初期化 -->
-      <div id="postGamePanel" class="row-2 hidden">
+      <!-- 試合終了後：次の試合へ -->
+      <div id="postGamePanel" class="row-1 hidden">
         <button type="button" class="g-btn btn-next-game" id="btnNextGame">次の試合へ</button>
-        <button type="button" class="g-btn btn-reset-data" id="btnResetSeason">リーグ初期化</button>
       </div>
 
       <!-- プレー進行中 -->
@@ -689,14 +967,24 @@
     </section>
   </div>
 
+  <!-- 優勝時紙吹雪用オーバーレイキャンバス -->
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+
   <script>
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'KINKI_LEAGUE_3BU_8GAMES_SAVE_V1';
+      const STORAGE_KEY = 'KINKI_3BU_LEAGUE_V6_MATRIX_CHAMP';
       const TOTAL_GAMES = 8;
       const TEAM_CODES = ['NARA', 'HIGASHI', 'HAGOROMO', 'TASEI', 'HYOGO'];
-      const OPP_CODES = ['HIGASHI', 'HAGOROMO', 'TASEI', 'HYOGO'];
+      const MATRIX_CODES = ['NARA', 'HAGOROMO', 'HYOGO', 'HIGASHI', 'TASEI'];
+      const SINGLE_CHAR_NAMES = {
+        NARA: '奈',
+        HAGOROMO: '羽',
+        HYOGO: '兵',
+        HIGASHI: '東',
+        TASEI: '太'
+      };
 
       // =====================================================================
       // 1. Web Audio API 8bitサウンドシンセサイザー
@@ -721,9 +1009,9 @@
             return;
           }
           if (ctx && ctx.state === 'running') {
-            setAudioStatus('音ON:再生中', 'playing');
+            setAudioStatus('音ON', 'playing');
           } else {
-            setAudioStatus('音ON:待機', '');
+            setAudioStatus('音ON', '');
           }
         }
 
@@ -772,7 +1060,7 @@
                 osc.start(startAt);
                 osc.stop(startAt + dur + 0.02);
 
-                setAudioStatus('音ON:再生中', 'playing');
+                setAudioStatus('音ON', 'playing');
                 if (playingTimer) clearTimeout(playingTimer);
                 playingTimer = setTimeout(() => refreshLabel(), Math.ceil(((offsetSec || 0) + dur) * 1000) + 120);
               } catch (_) {}
@@ -845,6 +1133,99 @@
       })();
 
       // =====================================================================
+      // 1-B. 優勝時 紙吹雪エフェクト
+      // =====================================================================
+      const ConfettiFX = (() => {
+        let rafId = null;
+        let particles = [];
+        let endTime = 0;
+
+        function stop() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          particles = [];
+          const canvas = document.getElementById('confettiCanvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvas.classList.add('hidden');
+          }
+        }
+
+        function start(durationMs) {
+          stop();
+          const canvas = document.getElementById('confettiCanvas');
+          if (!canvas) return;
+          canvas.width = window.innerWidth || 375;
+          canvas.height = window.innerHeight || 667;
+          canvas.classList.remove('hidden');
+
+          const colors = ['#fde047', '#f87171', '#38bdf8', '#4ade80', '#f472b6', '#fb923c', '#ffffff'];
+          particles = [];
+          for (let i = 0; i < 120; i++) {
+            particles.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height - canvas.height,
+              w: 4 + Math.random() * 5,
+              h: 6 + Math.random() * 7,
+              vy: 1.5 + Math.random() * 2.6,
+              vx: (Math.random() - 0.5) * 1.6,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.14,
+              color: colors[i % colors.length]
+            });
+          }
+
+          endTime = Date.now() + (durationMs || 14000);
+
+          const step = () => {
+            const c = document.getElementById('confettiCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+
+            ctx.clearRect(0, 0, c.width, c.height);
+            const now = Date.now();
+            let activeCount = 0;
+
+            particles.forEach(p => {
+              p.x += p.vx + Math.sin(p.rot) * 0.4;
+              p.y += p.vy;
+              p.rot += p.vrot;
+
+              if (p.y > c.height + 12) {
+                if (now < endTime) {
+                  p.y = -10;
+                  p.x = Math.random() * c.width;
+                }
+              }
+              if (p.y <= c.height + 12) {
+                activeCount += 1;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+              }
+            });
+
+            if (now < endTime || activeCount > 0) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              stop();
+            }
+          };
+
+          rafId = requestAnimationFrame(step);
+        }
+
+        return { start, stop };
+      })();
+
+      // =====================================================================
       // 2. 近畿学生野球連盟3部 5大学ロスター
       // =====================================================================
       const ROSTERS = {
@@ -852,7 +1233,7 @@
           code: 'NARA',
           name: '奈良大学',
           shortName: '奈良大',
-          jersey: '#2563eb',
+          jersey: '#1d4ed8',
           cap: '#0f172a',
           power: 1.02,
           batters: [
@@ -864,7 +1245,7 @@
         HIGASHI: {
           code: 'HIGASHI',
           name: '東大阪大学',
-          shortName: '東大阪',
+          shortName: '東大阪大',
           jersey: '#dc2626',
           cap: '#450a0a',
           power: 1.04,
@@ -877,8 +1258,8 @@
         HAGOROMO: {
           code: 'HAGOROMO',
           name: '羽衣国際大学',
-          shortName: '羽衣国',
-          jersey: '#0284c7',
+          shortName: '羽衣国大',
+          jersey: '#0891b2',
           cap: '#0c4a6e',
           power: 1.00,
           batters: [
@@ -890,7 +1271,7 @@
         TASEI: {
           code: 'TASEI',
           name: '太成学院大学',
-          shortName: '太成学',
+          shortName: '太成学大',
           jersey: '#15803d',
           cap: '#052e16',
           power: 0.99,
@@ -903,7 +1284,7 @@
         HYOGO: {
           code: 'HYOGO',
           name: '兵庫県立大学',
-          shortName: '兵庫公',
+          shortName: '兵庫公大',
           jersey: '#7e22ce',
           cap: '#3b0764',
           power: 1.01,
@@ -927,210 +1308,113 @@
         { pos: 9, x: 278, y: 92  }
       ];
 
+      // 球速バランス：速球主体=+20%、外角・内角=従来速球並み、変化球・制球=-20%
+      // 守備範囲10%拡大に伴いCPUヒット率も10%低下
       const PITCH_SPECS = {
         fastball: {
           label: '速球主体',
-          speed: 0.0255 * 1.8,
-          kph: Math.round(145 * 1.8),
+          speed: 0.0255 * 1.8 * 1.2,
+          kph: Math.round(151 * 1.8 * 1.2),
           breakX: 0,
           liftY: -2,
           offsetX: 0,
           strikeRate: 0.68,
           cpuSwingRate: 0.66,
-          cpuHitRate: 0.33,
+          cpuHitRate: 0.33 * 0.9,
           cpuHrShare: 0.22,
           cpu2bShare: 0.25
         },
         breaking: {
           label: '変化球主体',
-          speed: 0.0195 * 1.8,
-          kph: Math.round(128 * 1.8),
+          speed: 0.0255 * 1.8 * 0.8,
+          kph: Math.round(151 * 1.8 * 0.8),
           breakX: 9,
           liftY: 3,
           offsetX: 3,
           strikeRate: 0.60,
           cpuSwingRate: 0.72,
-          cpuHitRate: 0.27,
+          cpuHitRate: 0.27 * 0.9,
           cpuHrShare: 0.14,
           cpu2bShare: 0.22
         },
         control: {
           label: '制球重視',
-          speed: 0.0205 * 1.8,
-          kph: Math.round(135 * 1.8),
+          speed: 0.0255 * 1.8 * 0.8,
+          kph: Math.round(151 * 1.8 * 0.8),
           breakX: 2.5,
           liftY: 0,
           offsetX: 0,
           strikeRate: 0.82,
           cpuSwingRate: 0.70,
-          cpuHitRate: 0.30,
+          cpuHitRate: 0.30 * 0.9,
           cpuHrShare: 0.16,
           cpu2bShare: 0.24
         },
         outside: {
           label: '外角主体',
-          speed: 0.0210 * 1.8,
-          kph: Math.round(138 * 1.8),
+          speed: 0.0255 * 1.8,
+          kph: Math.round(151 * 1.8),
           breakX: 5,
           liftY: 1,
           offsetX: 10,
           strikeRate: 0.70,
           cpuSwingRate: 0.60,
-          cpuHitRate: 0.26,
+          cpuHitRate: 0.26 * 0.9,
           cpuHrShare: 0.11,
           cpu2bShare: 0.20
         },
         inside: {
           label: '内角主体',
-          speed: 0.0225 * 1.8,
-          kph: Math.round(141 * 1.8),
+          speed: 0.0255 * 1.8,
+          kph: Math.round(151 * 1.8),
           breakX: -4.5,
           liftY: -1,
           offsetX: -10,
           strikeRate: 0.68,
           cpuSwingRate: 0.64,
-          cpuHitRate: 0.29,
+          cpuHitRate: 0.29 * 0.9,
           cpuHrShare: 0.20,
           cpu2bShare: 0.24
         }
       };
 
       const CATCHER_REACH_PROGRESS = 1.04;
-      const HIT_TIMING_HALF_WIDTH = 0.072;
+      // 守備範囲10%拡大（打撃ヒット許容幅を10%縮小）
+      const HIT_TIMING_HALF_WIDTH = 0.0648;
       const FOUL_OR_OUT_HALF_WIDTH = 0.185;
 
       // =====================================================================
-      // 3. 5チーム総当たり（各カード2試合: 1戦目先攻・2戦目後攻）全8試合日程生成
+      // 3. 5チーム・全8試合リーグスケジュール生成（各カード2試合：1戦目先攻・2戦目後攻）
       // =====================================================================
       function generate8GameSchedule() {
-        // 5チーム総当たり（全10節中、奈良大出場8試合＋奈良大休養2節）
-        // 奈良大の8試合：対戦相手4校 × 各2試合（1戦目:先攻, 2戦目:後攻）
-        // 各節で他1カード（2チーム）が対戦し、残り1チームが休養節となる
-        const schedule = [
-          // 第1節: 奈良大 vs 東大阪大（1戦目・先攻） / 羽衣国際大 vs 太成学院大 / 休養: 兵庫県立大
-          {
-            gameNo: 1,
-            cardGameNo: 1,
-            opp: 'HIGASHI',
-            naraIsTop: true,
-            topTeam: 'NARA',
-            botTeam: 'HIGASHI',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'HAGOROMO', bot: 'TASEI', topScore: null, botScore: null },
-            byeTeam: 'HYOGO'
-          },
-          // 第2節: 東大阪大 vs 奈良大（2戦目・後攻） / 兵庫県立大 vs 羽衣国際大 / 休養: 太成学院大
-          {
-            gameNo: 2,
-            cardGameNo: 2,
-            opp: 'HIGASHI',
-            naraIsTop: false,
-            topTeam: 'HIGASHI',
-            botTeam: 'NARA',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'HYOGO', bot: 'HAGOROMO', topScore: null, botScore: null },
-            byeTeam: 'TASEI'
-          },
-          // 第3節: 奈良大 vs 羽衣国際大（1戦目・先攻） / 太成学院大 vs 兵庫県立大 / 休養: 東大阪大
-          {
-            gameNo: 3,
-            cardGameNo: 1,
-            opp: 'HAGOROMO',
-            naraIsTop: true,
-            topTeam: 'NARA',
-            botTeam: 'HAGOROMO',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'TASEI', bot: 'HYOGO', topScore: null, botScore: null },
-            byeTeam: 'HIGASHI'
-          },
-          // 第4節: 羽衣国際大 vs 奈良大（2戦目・後攻） / 東大阪大 vs 太成学院大 / 休養: 兵庫県立大
-          {
-            gameNo: 4,
-            cardGameNo: 2,
-            opp: 'HAGOROMO',
-            naraIsTop: false,
-            topTeam: 'HAGOROMO',
-            botTeam: 'NARA',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'HIGASHI', bot: 'TASEI', topScore: null, botScore: null },
-            byeTeam: 'HYOGO'
-          },
-          // 第5節: 奈良大 vs 太成学院大（1戦目・先攻） / 兵庫県立大 vs 東大阪大 / 休養: 羽衣国際大
-          {
-            gameNo: 5,
-            cardGameNo: 1,
-            opp: 'TASEI',
-            naraIsTop: true,
-            topTeam: 'NARA',
-            botTeam: 'TASEI',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'HYOGO', bot: 'HIGASHI', topScore: null, botScore: null },
-            byeTeam: 'HAGOROMO'
-          },
-          // 第6節: 太成学院大 vs 奈良大（2戦目・後攻） / 羽衣国際大 vs 兵庫県立大 / 休養: 東大阪大
-          {
-            gameNo: 6,
-            cardGameNo: 2,
-            opp: 'TASEI',
-            naraIsTop: false,
-            topTeam: 'TASEI',
-            botTeam: 'NARA',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'HAGOROMO', bot: 'HYOGO', topScore: null, botScore: null },
-            byeTeam: 'HIGASHI'
-          },
-          // 第7節: 奈良大 vs 兵庫県立大（1戦目・先攻） / 太成学院大 vs 東大阪大 / 休養: 羽衣国際大
-          {
-            gameNo: 7,
-            cardGameNo: 1,
-            opp: 'HYOGO',
-            naraIsTop: true,
-            topTeam: 'NARA',
-            botTeam: 'HYOGO',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'TASEI', bot: 'HIGASHI', topScore: null, botScore: null },
-            byeTeam: 'HAGOROMO'
-          },
-          // 第8節: 兵庫県立大 vs 奈良大（2戦目・後攻） / 羽衣国際大 vs 東大阪大 / 休養: 太成学院大
-          // ※さらにリーグ全5校が均等に8試合消化するよう、残りの他校同士カードも第8節終了時に補完する
-          {
-            gameNo: 8,
-            cardGameNo: 2,
-            opp: 'HYOGO',
-            naraIsTop: false,
-            topTeam: 'HYOGO',
-            botTeam: 'NARA',
-            naraScore: null,
-            oppScore: null,
-            played: false,
-            otherGame: { top: 'HAGOROMO', bot: 'HIGASHI', topScore: null, botScore: null },
-            byeTeam: 'TASEI',
-            extraByeRoundGames: [
-              { top: 'HIGASHI', bot: 'HYOGO' },
-              { top: 'TASEI', bot: 'HAGOROMO' }
-            ]
-          }
+        const pairings = [
+          { opp: 'HIGASHI',  naraIsTop: true,  gameLabel: '1戦目・先攻', otherTop: 'HAGOROMO', otherBot: 'TASEI',    bye: 'HYOGO' },
+          { opp: 'HIGASHI',  naraIsTop: false, gameLabel: '2戦目・後攻', otherTop: 'TASEI',    otherBot: 'HYOGO',    bye: 'HAGOROMO' },
+          { opp: 'HAGOROMO', naraIsTop: true,  gameLabel: '1戦目・先攻', otherTop: 'HYOGO',    otherBot: 'HIGASHI',  bye: 'TASEI' },
+          { opp: 'HAGOROMO', naraIsTop: false, gameLabel: '2戦目・後攻', otherTop: 'HIGASHI',  otherBot: 'TASEI',    bye: 'HYOGO' },
+          { opp: 'TASEI',    naraIsTop: true,  gameLabel: '1戦目・先攻', otherTop: 'HAGOROMO', otherBot: 'HYOGO',    bye: 'HIGASHI' },
+          { opp: 'TASEI',    naraIsTop: false, gameLabel: '2戦目・後攻', otherTop: 'HYOGO',    otherBot: 'HAGOROMO', bye: 'HIGASHI' },
+          { opp: 'HYOGO',    naraIsTop: true,  gameLabel: '1戦目・先攻', otherTop: 'HIGASHI',  otherBot: 'HAGOROMO', bye: 'TASEI' },
+          { opp: 'HYOGO',    naraIsTop: false, gameLabel: '2戦目・後攻', otherTop: 'TASEI',    otherBot: 'HIGASHI',  bye: 'HAGOROMO' }
         ];
 
-        return schedule;
+        return pairings.map((p, idx) => ({
+          gameNo: idx + 1,
+          opp: p.opp,
+          naraIsTop: p.naraIsTop,
+          seriesKind: p.gameLabel,
+          topTeam: p.naraIsTop ? 'NARA' : p.opp,
+          botTeam: p.naraIsTop ? p.opp : 'NARA',
+          naraScore: null,
+          oppScore: null,
+          played: false,
+          otherGame: { top: p.otherTop, bot: p.otherBot, topScore: null, botScore: null },
+          byeTeam: p.bye
+        }));
       }
 
       // =====================================================================
-      // 4. 個人成績・順位表データ初期化＆保存
+      // 4. 個人成績・順位表データ初期化＆保存（イニング毎の試合途中状態も保存）
       // =====================================================================
       function createInitialStandings() {
         const st = {};
@@ -1138,6 +1422,17 @@
           st[code] = { code, gp: 0, w: 0, l: 0, t: 0, rs: 0, ra: 0 };
         });
         return st;
+      }
+
+      function createInitialHeadToHead() {
+        const h2h = {};
+        TEAM_CODES.forEach(a => {
+          h2h[a] = {};
+          TEAM_CODES.forEach(b => {
+            h2h[a][b] = [];
+          });
+        });
+        return h2h;
       }
 
       function createInitialPlayerStats() {
@@ -1174,9 +1469,39 @@
         schedule: generate8GameSchedule(),
         currentIndex: 0,
         standings: createInitialStandings(),
+        headToHead: createInitialHeadToHead(),
         playerStats: createInitialPlayerStats(),
-        lastSummary: null
+        lastSummary: null,
+        inProgressGame: null
       };
+
+      function buildInProgressSnapshot() {
+        if (!game.activeSlot || game.mode === 'TITLE' || game.mode === 'GAMEOVER') {
+          return null;
+        }
+        return {
+          activeSlot: JSON.parse(JSON.stringify(game.activeSlot)),
+          playerIsTop: game.playerIsTop,
+          inning: game.inning,
+          isTop: game.isTop,
+          scores: {
+            top: game.scores.top.slice(),
+            bot: game.scores.bot.slice()
+          },
+          hits: {
+            top: game.hits.top,
+            bot: game.hits.bot
+          },
+          batterIdx: {
+            top: game.batterIdx.top,
+            bot: game.batterIdx.bot
+          },
+          pitcherIdx: {
+            top: game.pitcherIdx.top,
+            bot: game.pitcherIdx.bot
+          }
+        };
+      }
 
       function saveLeague() {
         try {
@@ -1184,11 +1509,38 @@
             schedule: league.schedule,
             currentIndex: league.currentIndex,
             standings: league.standings,
+            headToHead: league.headToHead,
             playerStats: league.playerStats,
-            lastSummary: league.lastSummary
+            lastSummary: league.lastSummary,
+            inProgressGame: buildInProgressSnapshot()
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (_) {}
+      }
+
+      function saveLeagueAtInningEnd() {
+        saveLeague();
+      }
+
+      function rebuildHeadToHeadFromSchedule() {
+        const h2h = createInitialHeadToHead();
+        league.schedule.forEach(slot => {
+          if (!slot || !slot.played) return;
+          if (typeof slot.naraScore === 'number' && typeof slot.oppScore === 'number') {
+            const nRes = slot.naraScore > slot.oppScore ? '○' : (slot.naraScore < slot.oppScore ? '●' : '△');
+            const oRes = slot.oppScore > slot.naraScore ? '○' : (slot.oppScore < slot.naraScore ? '●' : '△');
+            h2h.NARA[slot.opp].push(nRes);
+            h2h[slot.opp].NARA.push(oRes);
+          }
+          const og = slot.otherGame;
+          if (og && typeof og.topScore === 'number' && typeof og.botScore === 'number') {
+            const tRes = og.topScore > og.botScore ? '○' : (og.topScore < og.botScore ? '●' : '△');
+            const bRes = og.botScore > og.topScore ? '○' : (og.botScore < og.topScore ? '●' : '△');
+            h2h[og.top][og.bot].push(tRes);
+            h2h[og.bot][og.top].push(bRes);
+          }
+        });
+        return h2h;
       }
 
       function loadLeague() {
@@ -1199,35 +1551,51 @@
           if (!parsed || !Array.isArray(parsed.schedule) || parsed.schedule.length !== TOTAL_GAMES) {
             return false;
           }
+          const valid = parsed.schedule.every(s => s && ROSTERS[s.opp] && typeof s.naraIsTop === 'boolean');
+          if (!valid) return false;
+
           league.schedule = parsed.schedule;
           league.currentIndex = Math.max(0, Math.min(TOTAL_GAMES, Number(parsed.currentIndex) || 0));
           league.standings = parsed.standings || createInitialStandings();
+          league.headToHead = parsed.headToHead || rebuildHeadToHeadFromSchedule();
           league.playerStats = parsed.playerStats || createInitialPlayerStats();
           league.lastSummary = parsed.lastSummary || null;
+          league.inProgressGame = parsed.inProgressGame || null;
           return true;
         } catch (_) {
           return false;
         }
       }
 
-      function resetLeagueSeason() {
-        clearTimers();
+      function resetAllForNewLeague() {
+        ConfettiFX.stop();
         league.schedule = generate8GameSchedule();
         league.currentIndex = 0;
         league.standings = createInitialStandings();
+        league.headToHead = createInitialHeadToHead();
         league.playerStats = createInitialPlayerStats();
         league.lastSummary = null;
-        saveLeague();
+        league.inProgressGame = null;
+        game.activeSlot = null;
         game.mode = 'TITLE';
         game.resultOverlayOpen = false;
+        saveLeague();
         switchView('field');
         updateUI();
-        setTicker('近畿学生野球連盟3部 リーグ戦を初期化しました！');
+        const first = getNextScheduledSlot();
+        setTicker(`新リーグ開幕！第1/8節 vs${ROSTERS[first.opp].name}（奈良大:${first.naraIsTop ? '先攻' : '後攻'}）`);
+      }
+
+      function getNextScheduledSlot() {
+        const idx = Math.max(0, Math.min(league.currentIndex, TOTAL_GAMES - 1));
+        return league.schedule[idx];
       }
 
       function currentSlot() {
-        const idx = Math.min(league.currentIndex, TOTAL_GAMES - 1);
-        return league.schedule[idx];
+        if (game.activeSlot) {
+          return game.activeSlot;
+        }
+        return getNextScheduledSlot();
       }
 
       // =====================================================================
@@ -1238,19 +1606,18 @@
         activeView: 'field', // 'field' | 'standings' | 'stats'
         statsTab: 'batNara', // 'batNara' | 'pitNara' | 'allBat' | 'allPit'
         resultOverlayOpen: false,
+        activeSlot: null,
         playerIsTop: true,
         inning: 1,
         isTop: true,
         outs: 0,
         balls: 0,
         strikes: 0,
-        bases: [null, null, null],
+        bases: [null, null, null], // [0: 1塁, 1: 2塁, 2: 3塁]
         scores: { top: Array(9).fill(null), bot: Array(9).fill(null) },
         hits: { top: 0, bot: 0 },
         batterIdx: { top: 0, bot: 0 },
         pitcherIdx: { top: 0, bot: 0 },
-        abHadHit: false,
-        abHadWalk: false,
         swungThisPitch: false,
         pastCatcher: false,
         swingAnim: 0,
@@ -1345,12 +1712,12 @@
 
       function topTeamCode() {
         const slot = currentSlot();
-        return game.playerIsTop ? 'NARA' : slot.opp;
+        return slot ? slot.topTeam : 'NARA';
       }
 
       function botTeamCode() {
         const slot = currentSlot();
-        return game.playerIsTop ? slot.opp : 'NARA';
+        return slot ? slot.botTeam : 'HIGASHI';
       }
 
       function offenseTeamCode() {
@@ -1397,8 +1764,9 @@
       function computeSortedStandings() {
         return TEAM_CODES.map(code => {
           const s = league.standings[code];
-          const dec = s.w + s.l;
-          const pct = dec > 0 ? (s.w + s.t * 0.5) / dec : 0;
+          const totalGames = s.w + s.l + s.t;
+          // 引き分けは0.5勝分として全試合数（勝+敗+分）で割る標準勝率
+          const pct = totalGames > 0 ? (s.w + s.t * 0.5) / totalGames : 0;
           return { ...s, pct, diff: s.rs - s.ra };
         }).sort((a, b) => {
           if (b.pct !== a.pct) return b.pct - a.pct;
@@ -1408,9 +1776,54 @@
         });
       }
 
+      function renderHeadToHeadMatrix() {
+        const thead = document.getElementById('headToHeadThead');
+        const tbody = document.getElementById('headToHeadTbody');
+        if (!thead || !tbody) return;
+
+        if (!league.headToHead) {
+          league.headToHead = rebuildHeadToHeadFromSchedule();
+        }
+
+        thead.innerHTML = `
+          <tr>
+            <th>大学</th>
+            ${MATRIX_CODES.map(c => `<th>${SINGLE_CHAR_NAMES[c]}</th>`).join('')}
+          </tr>
+        `;
+
+        tbody.innerHTML = MATRIX_CODES.map(rowCode => {
+          const cells = MATRIX_CODES.map(colCode => {
+            if (rowCode === colCode) {
+              return `<td class="matrix-diag">＼</td>`;
+            }
+            const results = (league.headToHead[rowCode] && league.headToHead[rowCode][colCode]) || [];
+            if (results.length === 0) {
+              return `<td>--</td>`;
+            }
+            const colored = results.map(mark => {
+              if (mark === '○') return `<span class="mark-win">○</span>`;
+              if (mark === '●') return `<span class="mark-loss">●</span>`;
+              return `<span class="mark-tie">△</span>`;
+            }).join('');
+            return `<td>${colored}</td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <td class="matrix-row-head">${SINGLE_CHAR_NAMES[rowCode]}</td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+      }
+
       function renderStandingsTable() {
         const tbody = document.getElementById('standingsTbody');
         const progLabel = document.getElementById('seasonProgressLabel');
+        const champBanner = document.getElementById('championBanner');
+        const champTitle = document.getElementById('championTitle');
+        const champSub = document.getElementById('championSub');
         if (!tbody) return;
 
         if (progLabel) {
@@ -1421,12 +1834,23 @@
         const leader = rows[0];
         const leaderWinEquiv = leader ? (leader.w - leader.l) : 0;
 
+        if (champBanner) {
+          if (league.currentIndex >= TOTAL_GAMES && leader) {
+            const champName = ROSTERS[leader.code].name;
+            champBanner.classList.remove('hidden');
+            if (champTitle) champTitle.textContent = `🏆 ${champName} 優勝！ 🏆`;
+            if (champSub) champSub.textContent = `近畿学生野球連盟 3部リーグ戦（${leader.w}勝${leader.l}敗${leader.t}分）`;
+          } else {
+            champBanner.classList.add('hidden');
+          }
+        }
+
         tbody.innerHTML = rows.map((r, idx) => {
           const pctStr = r.w + r.l + r.t > 0 ? r.pct.toFixed(3).replace(/^0/, '') : '.000';
           const winEquiv = r.w - r.l;
           const gbVal = idx === 0 ? '-' : ((leaderWinEquiv - winEquiv) / 2).toFixed(1).replace(/\.0$/, '');
           const hlClass = r.code === 'NARA' ? ' class="row-nara-highlight"' : '';
-          const tName = ROSTERS[r.code] ? ROSTERS[r.code].name : r.code;
+          const tName = ROSTERS[r.code].name;
           return `
             <tr${hlClass}>
               <td class="left">${idx + 1}</td>
@@ -1442,6 +1866,8 @@
             </tr>
           `;
         }).join('');
+
+        renderHeadToHeadMatrix();
       }
 
       function fmtAvg(h, ab) {
@@ -1474,11 +1900,11 @@
         });
 
         if (game.statsTab === 'batNara' || game.statsTab === 'allBat') {
-          if (label) label.textContent = game.statsTab === 'batNara' ? '奈良大学 打撃成績' : '全5大学 打者';
+          if (label) label.textContent = game.statsTab === 'batNara' ? '奈良大学 打撃成績' : '全5大学 打者ランキング';
           thead.innerHTML = `
             <tr>
               <th class="left">選手</th>
-              <th class="left">大学</th>
+              <th>大学</th>
               <th>打数</th>
               <th>安</th>
               <th>2B</th>
@@ -1502,11 +1928,10 @@
 
           tbody.innerHTML = list.map(p => {
             const hl = p.team === 'NARA' ? ' class="row-nara-highlight"' : '';
-            const shortT = ROSTERS[p.team] ? ROSTERS[p.team].shortName : p.team;
             return `
               <tr${hl}>
                 <td class="left">${p.name}</td>
-                <td class="left">${shortT}</td>
+                <td>${ROSTERS[p.team].shortName}</td>
                 <td>${p.ab}</td>
                 <td>${p.h}</td>
                 <td>${p.d2}</td>
@@ -1518,11 +1943,11 @@
             `;
           }).join('');
         } else {
-          if (label) label.textContent = game.statsTab === 'pitNara' ? '奈良大学 投手成績' : '全5大学 投手';
+          if (label) label.textContent = game.statsTab === 'pitNara' ? '奈良大学 投手成績' : '全5大学 投手ランキング';
           thead.innerHTML = `
             <tr>
               <th class="left">投手</th>
-              <th class="left">大学</th>
+              <th>大学</th>
               <th>回</th>
               <th>被安</th>
               <th>失点</th>
@@ -1540,16 +1965,15 @@
               list = list.concat(league.playerStats.pit[c]);
             });
             list.sort((a, b) => (b.so - a.so) || (b.outs - a.outs));
-            list = list.slice(0, 15);
+            list = list.slice(0, 18);
           }
 
           tbody.innerHTML = list.map(p => {
             const hl = p.team === 'NARA' ? ' class="row-nara-highlight"' : '';
-            const shortT = ROSTERS[p.team] ? ROSTERS[p.team].shortName : p.team;
             return `
               <tr${hl}>
                 <td class="left">${p.name}</td>
-                <td class="left">${shortT}</td>
+                <td>${ROSTERS[p.team].shortName}</td>
                 <td>${fmtIp(p.outs)}</td>
                 <td>${p.h}</td>
                 <td>${p.r}</td>
@@ -1568,16 +1992,15 @@
       function updateUI() {
         try {
           const slot = currentSlot();
-          const seasonDone = league.currentIndex >= TOTAL_GAMES;
+          const seasonDone = league.currentIndex >= TOTAL_GAMES && game.mode !== 'GAMEOVER';
 
           const counterEl = document.getElementById('gameCounter');
           if (counterEl) {
             if (seasonDone) {
-              counterEl.textContent = '全8試合完了';
+              counterEl.textContent = '全8節完了';
             } else {
               const sideTxt = slot.naraIsTop ? '先攻' : '後攻';
-              const oppShort = ROSTERS[slot.opp].shortName;
-              counterEl.textContent = `第${slot.gameNo}/8戦 vs${oppShort}(${sideTxt})`;
+              counterEl.textContent = `第${slot.gameNo}/8節 vs${ROSTERS[slot.opp].shortName}(${sideTxt})`;
             }
           }
 
@@ -1604,11 +2027,11 @@
           const lTop = document.getElementById('labelTop');
           const lBot = document.getElementById('labelBottom');
           if (lTop) {
-            lTop.textContent = `${ROSTERS[tCode].shortName}(先)`;
+            lTop.textContent = ROSTERS[tCode].shortName;
             lTop.className = 'team-cell ' + (tCode === 'NARA' ? 'nara-color' : 'opp-color');
           }
           if (lBot) {
-            lBot.textContent = `${ROSTERS[bCode].shortName}(後)`;
+            lBot.textContent = ROSTERS[bCode].shortName;
             lBot.className = 'team-cell ' + (bCode === 'NARA' ? 'nara-color' : 'opp-color');
           }
 
@@ -1641,19 +2064,25 @@
           const pitcherInfo = document.getElementById('pitcherInfo');
 
           if (roleInfo) {
-            if (seasonDone) {
-              roleInfo.textContent = '全8試合 リーグ戦終了！';
-            } else if (game.mode === 'TITLE') {
-              const oppName = ROSTERS[slot.opp].name;
-              roleInfo.textContent = `第${slot.gameNo}/8戦: vs ${oppName}（${slot.cardGameNo}戦目・${slot.naraIsTop ? '先攻' : '後攻'}）`;
-            } else if (game.mode === 'GAMEOVER') {
-              roleInfo.textContent = `第${slot.gameNo}/8戦 結果確定`;
-            } else {
-              roleInfo.textContent = `奈良大:${game.playerIsTop ? '先攻' : '後攻'}(${isPlayerOffense() ? '打' : '守'})`;
-            }
+            if (seasonDone) roleInfo.textContent = '全8試合 リーグ戦終了！';
+            else if (game.mode === 'TITLE') roleInfo.textContent = `第${slot.gameNo}/8節: vs ${ROSTERS[slot.opp].name}（${slot.seriesKind}）`;
+            else if (game.mode === 'GAMEOVER') roleInfo.textContent = `第${slot.gameNo}/8節 vs ${ROSTERS[slot.opp].name} 確定`;
+            else roleInfo.textContent = `奈良大:${game.playerIsTop ? '先攻' : '後攻'}(${isPlayerOffense() ? '打' : '守'})`;
           }
           if (batterInfo) batterInfo.textContent = `打(${ROSTERS[offCode].shortName}): ${bOrder}.${bName}`;
           if (pitcherInfo) pitcherInfo.textContent = `投(${ROSTERS[defCode].shortName}): ${pName}`;
+
+          // ヘッダー常時表示「試合開始」ボタンラベルの更新
+          const headerStartBtn = document.getElementById('btnHeaderStart');
+          if (headerStartBtn) {
+            if (seasonDone) {
+              headerStartBtn.textContent = '新リーグ開始';
+            } else if (game.mode === 'TITLE' || game.mode === 'GAMEOVER') {
+              headerStartBtn.textContent = '試合開始';
+            } else {
+              headerStartBtn.textContent = '再開始';
+            }
+          }
 
           const orderPanel = document.getElementById('orderPanel');
           const swingPanel = document.getElementById('swingPanel');
@@ -1661,6 +2090,8 @@
           const postGamePanel = document.getElementById('postGamePanel');
           const busyPanel = document.getElementById('busyPanel');
           const swingBtn = document.getElementById('btnSwing');
+          const nextBtn = document.getElementById('btnNextGame');
+          const overlayNextBtn = document.getElementById('btnOverlayNext');
 
           const showOrder = !seasonDone && game.mode === 'TITLE';
           const showPostGame = game.mode === 'GAMEOVER' || seasonDone;
@@ -1673,6 +2104,13 @@
           if (pitchPanel) pitchPanel.classList.toggle('hidden', !showPitch);
           if (postGamePanel) postGamePanel.classList.toggle('hidden', !showPostGame);
           if (busyPanel) busyPanel.classList.toggle('hidden', !showBusy);
+
+          if (nextBtn) {
+            nextBtn.textContent = league.currentIndex >= TOTAL_GAMES ? '新リーグを開始（第1節へ）' : '次の試合へ';
+          }
+          if (overlayNextBtn) {
+            overlayNextBtn.textContent = league.currentIndex >= TOTAL_GAMES ? '新リーグ開始' : '次の試合へ';
+          }
 
           if (swingBtn) {
             swingBtn.disabled = !(isPlayerOffense() && game.mode === 'PITCHING' && !game.swungThisPitch && !game.pastCatcher);
@@ -1688,23 +2126,37 @@
       }
 
       // =====================================================================
-      // 8. 試合開始・進行・他1カードシミュレーション・成績記録
+      // 8. 試合開始・進行・走塁/併殺/三重殺/タッチアップ・成績記録
       // =====================================================================
       function prepareGameEntry() {
+        clearTimers();
         if (league.currentIndex >= TOTAL_GAMES) {
-          game.mode = 'GAMEOVER';
-          game.resultOverlayOpen = false;
-          switchView('standings');
-          updateUI();
-          setTicker('近畿学生野球連盟3部 全8試合終了！最終順位を確認しよう');
+          resetAllForNewLeague();
           return;
         }
 
-        const slot = currentSlot();
-        const useTop = !!slot.naraIsTop;
-        slot.topTeam = useTop ? 'NARA' : slot.opp;
-        slot.botTeam = useTop ? slot.opp : 'NARA';
+        const scheduled = getNextScheduledSlot();
+        const lockedSlot = {
+          gameNo: scheduled.gameNo,
+          opp: scheduled.opp,
+          naraIsTop: Boolean(scheduled.naraIsTop),
+          seriesKind: scheduled.seriesKind,
+          topTeam: scheduled.naraIsTop ? 'NARA' : scheduled.opp,
+          botTeam: scheduled.naraIsTop ? scheduled.opp : 'NARA',
+          naraScore: null,
+          oppScore: null,
+          played: false,
+          otherGame: {
+            top: scheduled.otherGame.top,
+            bot: scheduled.otherGame.bot,
+            topScore: null,
+            botScore: null
+          },
+          byeTeam: scheduled.byeTeam
+        };
+        game.activeSlot = lockedSlot;
 
+        const useTop = lockedSlot.naraIsTop;
         game.playerIsTop = useTop;
         game.inning = 1;
         game.isTop = true;
@@ -1716,8 +2168,6 @@
         game.hits = { top: 0, bot: 0 };
         game.batterIdx = { top: 0, bot: 0 };
         game.pitcherIdx = { top: 0, bot: 0 };
-        game.abHadHit = false;
-        game.abHadWalk = false;
         game.swungThisPitch = false;
         game.pastCatcher = false;
         game.swingAnim = 0;
@@ -1735,11 +2185,56 @@
 
         switchView('field');
         SoundFX.inningFanfare();
-        const oppName = ROSTERS[slot.opp].name;
         setTicker(
-          `第${slot.gameNo}/8戦 vs ${oppName}（奈良大は${useTop ? '先攻' : '後攻'}・${slot.cardGameNo}戦目）`
+          `第${lockedSlot.gameNo}/8節 vs${ROSTERS[lockedSlot.opp].name}（奈良大は${useTop ? '先攻' : '後攻'}・${lockedSlot.seriesKind}）`
         );
         beginHalfInning();
+      }
+
+      function restoreInProgressGame(snap) {
+        if (!snap || !snap.activeSlot || !ROSTERS[snap.activeSlot.opp]) {
+          return false;
+        }
+        game.activeSlot = snap.activeSlot;
+        game.playerIsTop = Boolean(snap.playerIsTop);
+        game.inning = Math.max(1, Math.min(9, Number(snap.inning) || 1));
+        game.isTop = Boolean(snap.isTop);
+        game.outs = 0;
+        game.balls = 0;
+        game.strikes = 0;
+        game.bases = [null, null, null];
+        game.scores = {
+          top: Array.isArray(snap.scores && snap.scores.top) ? snap.scores.top.slice(0, 9) : Array(9).fill(null),
+          bot: Array.isArray(snap.scores && snap.scores.bot) ? snap.scores.bot.slice(0, 9) : Array(9).fill(null)
+        };
+        game.hits = {
+          top: Number(snap.hits && snap.hits.top) || 0,
+          bot: Number(snap.hits && snap.hits.bot) || 0
+        };
+        game.batterIdx = {
+          top: Number(snap.batterIdx && snap.batterIdx.top) || 0,
+          bot: Number(snap.batterIdx && snap.batterIdx.bot) || 0
+        };
+        game.pitcherIdx = {
+          top: Number(snap.pitcherIdx && snap.pitcherIdx.top) || 0,
+          bot: Number(snap.pitcherIdx && snap.pitcherIdx.bot) || 0
+        };
+        game.swungThisPitch = false;
+        game.pastCatcher = false;
+        game.swingAnim = 0;
+        game.timingText = '';
+        game.timingFlash = 0;
+        game.pitch.active = false;
+        game.ballFlight.active = false;
+        game.throwRelay.active = false;
+        game.sparks = [];
+        game.resultOverlayOpen = false;
+        resetFielders();
+
+        switchView('field');
+        beginHalfInning();
+        setTicker(`第${game.activeSlot.gameNo}/8節 ${game.inning}回${game.isTop ? '表' : '裏'}から再開しました`);
+        return true;
       }
 
       function beginHalfInning() {
@@ -1775,8 +2270,6 @@
       function prepareAtBatPitch() {
         game.balls = 0;
         game.strikes = 0;
-        game.abHadHit = false;
-        game.abHadWalk = false;
         game.swungThisPitch = false;
         game.pastCatcher = false;
         game.timingText = '';
@@ -1787,7 +2280,7 @@
         if (isPlayerOffense()) {
           game.mode = 'PITCHING';
           updateUI();
-          setTicker(`${game.inning}回${game.isTop ? '表' : '裏'} 奈良大攻撃！ミートで打ち返せ`);
+          setTicker(`${game.inning}回${game.isTop ? '表' : '裏'} 奈良大学攻撃！ミートで打ち返せ`);
           scheduleLater(() => {
             if (game.mode === 'PITCHING' && isPlayerOffense()) {
               const keys = Object.keys(PITCH_SPECS);
@@ -1798,7 +2291,7 @@
         } else {
           game.mode = 'READY_PITCH';
           updateUI();
-          setTicker(`${game.inning}回${game.isTop ? '表' : '裏'} 奈良大守備：配球を選択`);
+          setTicker(`${game.inning}回${game.isTop ? '表' : '裏'} 奈良大学守備：配球を選択`);
         }
       }
 
@@ -1876,6 +2369,224 @@
         pt.so += soAdd;
       }
 
+      // =====================================================================
+      // 詳細走塁・併殺・三重殺・タッチアップ解決エンジン
+      // =====================================================================
+      function resolveBattedOutWithRunners(outPlayInfo) {
+        const halfKey = game.isTop ? 'top' : 'bot';
+        const defHalfKey = game.isTop ? 'bot' : 'top';
+        const offCode = offenseTeamCode();
+        const defCode = defenseTeamCode();
+        const curBatter = game.batterIdx[halfKey] % 9;
+        const curPitcher = game.pitcherIdx[defHalfKey] % 3;
+
+        recordBatterPlateAppearance(offCode, curBatter, 0, false, false);
+
+        const r1 = game.bases[0]; // 1塁ランナー
+        const r2 = game.bases[1]; // 2塁ランナー
+        const r3 = game.bases[2]; // 3塁ランナー
+        const beforeOuts = game.outs;
+
+        let nextBases = [r1, r2, r3];
+        let outsAdded = 1;
+        let runsScored = 0;
+        let resultMsg = `${outPlayInfo.baseText}アウト！`;
+
+        if (outPlayInfo.playType === 'infield_fly') {
+          outsAdded = 1;
+          nextBases = [r1, r2, r3];
+          resultMsg = `${outPlayInfo.baseText}！`;
+        } else if (outPlayInfo.playType === 'infield_ground') {
+          if (beforeOuts === 2) {
+            outsAdded = 1;
+            runsScored = 0;
+            nextBases = [null, null, null];
+            resultMsg = `${outPlayInfo.baseText}アウト！`;
+          } else if (r1 !== null && r2 !== null) {
+            // 1・2塁（または満塁）にランナーがいる状態（2アウト以外）
+            // 2%でトリプルプレー、30%でゲッツー（排他判定）
+            const roll = Math.random();
+            if (roll < 0.02) {
+              outsAdded = 3 - beforeOuts;
+              runsScored = 0;
+              nextBases = [null, null, null];
+              resultMsg = `${outPlayInfo.baseText}…トリプルプレー（三重殺）！！`;
+            } else if (roll < 0.32) {
+              outsAdded = 2;
+              if (beforeOuts + outsAdded >= 3) {
+                runsScored = 0;
+                nextBases = [null, null, null];
+              } else {
+                if (r3 !== null) {
+                  runsScored = 1;
+                }
+                nextBases = [null, null, r2];
+              }
+              resultMsg = runsScored > 0
+                ? `${outPlayInfo.baseText}ゲッツー！その間に1点`
+                : `${outPlayInfo.baseText}ゲッツー（併殺）！`;
+            } else {
+              outsAdded = 1;
+              if (r3 !== null) {
+                runsScored = 1;
+              }
+              nextBases = [null, r1, r2];
+              resultMsg = runsScored > 0
+                ? `${outPlayInfo.baseText}の間に3塁走者生還！`
+                : `${outPlayInfo.baseText}アウト（走者進塁）！`;
+            }
+          } else if (r1 !== null && r2 === null) {
+            // 1塁のみ（または1・3塁）にランナーがいる状態（2アウト以外）：50%でゲッツー
+            if (Math.random() < 0.50) {
+              outsAdded = 2;
+              if (beforeOuts + outsAdded >= 3) {
+                runsScored = 0;
+                nextBases = [null, null, null];
+                resultMsg = `${outPlayInfo.baseText}ゲッツー（併殺）！`;
+              } else {
+                if (r3 !== null) {
+                  runsScored = 1;
+                }
+                nextBases = [null, null, null];
+                resultMsg = runsScored > 0
+                  ? `${outPlayInfo.baseText}ゲッツー！その間に3塁走者生還`
+                  : `${outPlayInfo.baseText}ゲッツー（併殺）！`;
+              }
+            } else {
+              outsAdded = 1;
+              nextBases = [null, r1, r3];
+              resultMsg = `${outPlayInfo.baseText}アウト（1塁走者二進）！`;
+            }
+          } else {
+            // 1塁不在時の内野ゴロ：一塁ゴロ('1B')・二塁ゴロ('2B')なら2塁ランナーは3塁へ走る
+            outsAdded = 1;
+            let nextR2 = r2;
+            let nextR3 = r3;
+            if (r2 !== null) {
+              if (outPlayInfo.groundPos === '1B' || outPlayInfo.groundPos === '2B') {
+                if (r3 === null) {
+                  nextR3 = r2;
+                  nextR2 = null;
+                  resultMsg = `${outPlayInfo.baseText}アウト（2塁走者三進）！`;
+                }
+              }
+            }
+            nextBases = [null, nextR2, nextR3];
+          }
+        } else if (outPlayInfo.playType === 'outfield_fly') {
+          if (beforeOuts === 2) {
+            outsAdded = 1;
+            runsScored = 0;
+            nextBases = [null, null, null];
+            resultMsg = `${outPlayInfo.baseText}！`;
+          } else {
+            let nextR1 = r1;
+            let nextR2 = r2;
+            let nextR3 = r3;
+            let tagOutCount = 0;
+            const notes = [];
+
+            // 3塁ランナーのタッチアップ判定（80%成功、5%失敗、15%帰塁）
+            if (r3 !== null) {
+              const roll3 = Math.random();
+              if (roll3 < 0.80) {
+                runsScored += 1;
+                nextR3 = null;
+                notes.push('3塁走者タッチアップ生還');
+              } else if (roll3 < 0.85) {
+                tagOutCount += 1;
+                nextR3 = null;
+                notes.push('3塁走者タッチアップ失敗アウト');
+              }
+            }
+
+            // 2塁ランナーのタッチアップ判定（30%成功で3塁へ、5%失敗、65%帰塁）
+            if (r2 !== null && beforeOuts + 1 + tagOutCount < 3) {
+              const roll2 = Math.random();
+              if (roll2 < 0.30) {
+                if (nextR3 === null) {
+                  nextR3 = r2;
+                  nextR2 = null;
+                  notes.push('2塁走者タッチアップ三進');
+                }
+              } else if (roll2 < 0.35) {
+                tagOutCount += 1;
+                nextR2 = null;
+                notes.push('2塁走者タッチアップ失敗アウト');
+              }
+            }
+
+            outsAdded = Math.min(3 - beforeOuts, 1 + tagOutCount);
+            if (beforeOuts + outsAdded >= 3) {
+              if (tagOutCount > 0 && beforeOuts === 1) {
+                runsScored = 0;
+              }
+              nextBases = [null, null, null];
+            } else {
+              nextBases = [nextR1, nextR2, nextR3];
+            }
+
+            if (notes.length > 0) {
+              resultMsg = `${outPlayInfo.baseText}（${notes.join('・')}）`;
+            } else {
+              resultMsg = `${outPlayInfo.baseText}！`;
+            }
+          }
+        }
+
+        const actualOutsAdded = Math.min(3 - beforeOuts, Math.max(1, outsAdded));
+        game.outs = beforeOuts + actualOutsAdded;
+        game.bases = game.outs >= 3 ? [null, null, null] : nextBases;
+
+        if (runsScored > 0 && game.outs < 3) {
+          game.scores[halfKey][game.inning - 1] = (game.scores[halfKey][game.inning - 1] || 0) + runsScored;
+          recordRbi(offCode, curBatter, runsScored);
+        } else {
+          runsScored = 0;
+        }
+
+        recordPitcherLine(defCode, curPitcher, actualOutsAdded, 0, runsScored, 0);
+
+        game.batterIdx[halfKey] = (curBatter + 1) % 9;
+        setTicker(`${resultMsg}（${game.outs}アウト）`);
+        resetFielders();
+        updateUI();
+
+        if (!game.isTop && game.inning === 9 && game.outs < 3) {
+          if (totalHalfRuns('bot') > totalHalfRuns('top')) {
+            scheduleLater(() => finalizeCurrentGame(), 650);
+            return;
+          }
+        }
+
+        if (game.outs >= 3) {
+          scheduleLater(() => advanceHalfInning(), 760);
+        } else {
+          scheduleLater(() => prepareAtBatPitch(), 680);
+        }
+      }
+
+      function buildBattedOutChoice() {
+        const isFly = Math.random() < 0.46;
+        if (isFly) {
+          const flyChoices = [
+            { text: '中堅手が捕球！センターフライ', playType: 'outfield_fly', groundPos: null, baseText: 'センターフライ', x: 180, y: 66, arc: 52, groundOut: false },
+            { text: '左翼手が捕球！レフトフライ', playType: 'outfield_fly', groundPos: null, baseText: 'レフトフライ', x: 82, y: 92, arc: 48, groundOut: false },
+            { text: '右翼手が捕球！ライトフライ', playType: 'outfield_fly', groundPos: null, baseText: 'ライトフライ', x: 278, y: 92, arc: 48, groundOut: false },
+            { text: '二塁手が捕球！セカンドフライ', playType: 'infield_fly', groundPos: null, baseText: 'セカンドフライ', x: 214, y: 146, arc: 36, groundOut: false }
+          ];
+          return flyChoices[Math.floor(Math.random() * flyChoices.length)];
+        } else {
+          const groundChoices = [
+            { text: '遊撃手が捕球→送球！', playType: 'infield_ground', groundPos: 'SS', baseText: '遊撃ゴロ', x: 146, y: 146, arc: 5, groundOut: true },
+            { text: '二塁手が捕球→送球！', playType: 'infield_ground', groundPos: '2B', baseText: '二塁ゴロ', x: 214, y: 146, arc: 5, groundOut: true },
+            { text: '三塁手が捕球→送球！', playType: 'infield_ground', groundPos: '3B', baseText: '三塁ゴロ', x: 114, y: 184, arc: 5, groundOut: true },
+            { text: '一塁手が捕球→ベースカバー！', playType: 'infield_ground', groundPos: '1B', baseText: '一塁ゴロ', x: 246, y: 184, arc: 5, groundOut: true }
+          ];
+          return groundChoices[Math.floor(Math.random() * groundChoices.length)];
+        }
+      }
+
       function handleSwingAction() {
         SoundFX.ensureUnlocked();
         if (!isPlayerOffense() || game.mode !== 'PITCHING' || game.swungThisPitch) return;
@@ -1942,7 +2653,7 @@
           game.timingFlash = 16;
           SoundFX.contact();
 
-          if (Math.random() < 0.52) {
+          if (Math.random() < 0.50) {
             setTicker('ファウルボール！');
             beginBallFlight({
               kind: 'foul',
@@ -1956,23 +2667,10 @@
               }
             });
           } else {
-            const isFly = Math.random() < 0.46;
-            const choices = isFly
-              ? [
-                  { text: '中堅手が捕球！センターフライ！', x: 180, y: 66, arc: 52, groundOut: false },
-                  { text: '左翼手が捕球！レフトフライ！', x: 82, y: 92, arc: 48, groundOut: false },
-                  { text: '右翼手が捕球！ライトフライ！', x: 278, y: 92, arc: 48, groundOut: false }
-                ]
-              : [
-                  { text: '遊撃手が捕球→一塁へ送球！', x: 146, y: 146, arc: 5, groundOut: true },
-                  { text: '二塁手が捕球→一塁へ送球！', x: 214, y: 146, arc: 5, groundOut: true },
-                  { text: '三塁手が捕球→一塁へ送球！', x: 114, y: 184, arc: 5, groundOut: true },
-                  { text: '一塁手が捕球→ベース踏みアウト！', x: 246, y: 184, arc: 5, groundOut: true }
-                ];
-            const picked = choices[Math.floor(Math.random() * choices.length)];
+            const picked = buildBattedOutChoice();
             setTicker(picked.text);
             beginBallFlight({
-              kind: isFly ? 'fly' : 'ground',
+              kind: picked.groundOut ? 'ground' : 'fly',
               endX: picked.x,
               endY: picked.y,
               arc: picked.arc,
@@ -1981,11 +2679,11 @@
                 if (picked.groundOut) {
                   beginThrowToFirst(picked.x, picked.y, () => {
                     SoundFX.out();
-                    recordOut('内野ゴロ！一塁アウト！', false);
+                    resolveBattedOutWithRunners(picked);
                   });
                 } else {
                   SoundFX.out();
-                  recordOut(picked.text, false);
+                  resolveBattedOutWithRunners(picked);
                 }
               }
             });
@@ -2010,7 +2708,7 @@
             game.strikes += 1;
             if (game.strikes >= 3) {
               SoundFX.out();
-              recordOut('空振り三振！', true);
+              recordStrikeout('空振り三振！');
             } else {
               setTicker(`空振りストライク！（${game.balls}B-${game.strikes}S）`);
               scheduleLater(() => continueSameAtBat(), 560);
@@ -2020,7 +2718,7 @@
             game.strikes += 1;
             if (game.strikes >= 3) {
               SoundFX.out();
-              recordOut('見逃し三振！', true);
+              recordStrikeout('見逃し三振！');
             } else {
               setTicker(`見逃しストライク！（${game.balls}B-${game.strikes}S）`);
               scheduleLater(() => continueSameAtBat(), 560);
@@ -2048,7 +2746,7 @@
             game.strikes += 1;
             if (game.strikes >= 3) {
               SoundFX.out();
-              recordOut('見逃し三振！', true);
+              recordStrikeout('見逃し三振！');
             } else {
               setTicker(`ストライク！（${game.balls}B-${game.strikes}S）`);
               scheduleLater(() => continueSameAtBat(), 560);
@@ -2092,20 +2790,10 @@
           });
         } else {
           SoundFX.contact();
-          const isFly = Math.random() < 0.5;
-          const outOptions = isFly
-            ? [
-                { text: '中堅手が捕球！センターフライ！', x: 180, y: 66, arc: 48, groundOut: false },
-                { text: '二塁手が捕球！セカンドフライ！', x: 214, y: 146, arc: 36, groundOut: false }
-              ]
-            : [
-                { text: '遊撃手が捕球→一塁へ送球！', x: 146, y: 146, arc: 5, groundOut: true },
-                { text: '三塁手が捕球→一塁へ送球！', x: 114, y: 184, arc: 5, groundOut: true }
-              ];
-          const picked = outOptions[Math.floor(Math.random() * outOptions.length)];
+          const picked = buildBattedOutChoice();
           setTicker(picked.text);
           beginBallFlight({
-            kind: isFly ? 'fly' : 'ground',
+            kind: picked.groundOut ? 'ground' : 'fly',
             endX: picked.x,
             endY: picked.y,
             arc: picked.arc,
@@ -2114,11 +2802,11 @@
               if (picked.groundOut) {
                 beginThrowToFirst(picked.x, picked.y, () => {
                   SoundFX.out();
-                  recordOut('内野ゴロ！一塁アウト！', false);
+                  resolveBattedOutWithRunners(picked);
                 });
               } else {
                 SoundFX.out();
-                recordOut(picked.text, false);
+                resolveBattedOutWithRunners(picked);
               }
             }
           });
@@ -2158,7 +2846,26 @@
         let runsAdded = 0;
         const nextBases = [null, null, null];
 
-        if (bases === 4) {
+        if (isWalk) {
+          const r1 = game.bases[0];
+          const r2 = game.bases[1];
+          const r3 = game.bases[2];
+          nextBases[0] = curBatter;
+          if (r1 !== null) {
+            nextBases[1] = r1;
+            if (r2 !== null) {
+              nextBases[2] = r2;
+              if (r3 !== null) {
+                runsAdded += 1;
+              }
+            } else {
+              nextBases[2] = r3;
+            }
+          } else {
+            nextBases[1] = r2;
+            nextBases[2] = r3;
+          }
+        } else if (bases === 4) {
           for (let i = 0; i < 3; i++) {
             if (game.bases[i] !== null) runsAdded += 1;
           }
@@ -2200,7 +2907,7 @@
         scheduleLater(() => prepareAtBatPitch(), 650);
       }
 
-      function recordOut(text, isStrikeout) {
+      function recordStrikeout(text) {
         const halfKey = game.isTop ? 'top' : 'bot';
         const defHalfKey = game.isTop ? 'bot' : 'top';
         const offCode = offenseTeamCode();
@@ -2209,7 +2916,7 @@
         const curPitcher = game.pitcherIdx[defHalfKey] % 3;
 
         recordBatterPlateAppearance(offCode, curBatter, 0, false, false);
-        recordPitcherLine(defCode, curPitcher, 1, 0, 0, isStrikeout ? 1 : 0);
+        recordPitcherLine(defCode, curPitcher, 1, 0, 0, 1);
 
         game.outs += 1;
         game.batterIdx[halfKey] = (curBatter + 1) % 9;
@@ -2238,7 +2945,8 @@
             finalizeCurrentGame();
             return;
           }
-          setTicker(`${game.inning}回裏（${ROSTERS[botTeamCode()].shortName}攻撃）攻守交代！`);
+          saveLeagueAtInningEnd();
+          setTicker(`${game.inning}回裏（${ROSTERS[botTeamCode()].shortName}攻撃）攻守交代！※自動保存済`);
           scheduleLater(() => beginHalfInning(), 700);
         } else {
           if (game.inning >= 9) {
@@ -2250,7 +2958,8 @@
           if (game.scores.top[game.inning - 1] === null) {
             game.scores.top[game.inning - 1] = 0;
           }
-          setTicker(`${game.inning}回表（${ROSTERS[topTeamCode()].shortName}攻撃）攻守交代！`);
+          saveLeagueAtInningEnd();
+          setTicker(`${game.inning}回表（${ROSTERS[topTeamCode()].shortName}攻撃）攻守交代！※自動保存済`);
           scheduleLater(() => beginHalfInning(), 700);
         }
       }
@@ -2263,23 +2972,13 @@
         let botRuns = 0;
 
         for (let inn = 1; inn <= 9; inn++) {
-          const tR = Math.max(0, Math.floor((Math.random() * 1.45) * pTop + (Math.random() < 0.22 ? 1 : 0)));
-          const bR = Math.max(0, Math.floor((Math.random() * 1.45) * pBot + (Math.random() < 0.22 ? 1 : 0)));
+          const tR = Math.max(0, Math.floor((Math.random() * 1.35) * pTop + (Math.random() < 0.20 ? 1 : 0)));
+          const bR = Math.max(0, Math.floor((Math.random() * 1.35) * pBot + (Math.random() < 0.20 ? 1 : 0)));
           topRuns += tR;
           botRuns += bR;
           simulateTeamInningStats(topCode, botCode, tR);
           simulateTeamInningStats(botCode, topCode, bR);
           if (inn === 9 && botRuns > topRuns) break;
-        }
-
-        if (topRuns === botRuns) {
-          if (Math.random() < 0.5) {
-            topRuns += 1;
-            simulateTeamInningStats(topCode, botCode, 1);
-          } else {
-            botRuns += 1;
-            simulateTeamInningStats(botCode, topCode, 1);
-          }
         }
 
         applyMatchResultToStandings(topCode, topRuns, botCode, botRuns);
@@ -2303,9 +3002,9 @@
             b.h += 1;
             const hrRoll = Math.random();
             let bases = 1;
-            if (hrRoll < 0.16) { b.hr += 1; bases = 4; }
-            else if (hrRoll < 0.36) { b.d2 += 1; bases = 2; }
-            else if (hrRoll < 0.44) { b.t3 += 1; bases = 3; }
+            if (hrRoll < 0.14) { b.hr += 1; bases = 4; }
+            else if (hrRoll < 0.34) { b.d2 += 1; bases = 2; }
+            else if (hrRoll < 0.42) { b.t3 += 1; bases = 3; }
             const rbiGive = Math.min(remRuns, bases >= 2 ? 1 + (Math.random() < 0.4 ? 1 : 0) : (Math.random() < 0.3 ? 1 : 0));
             b.rbi += rbiGive;
             remRuns -= rbiGive;
@@ -2334,51 +3033,56 @@
         stBot.rs += botRuns;
         stBot.ra += topRuns;
 
+        if (!league.headToHead) {
+          league.headToHead = createInitialHeadToHead();
+        }
+
         if (topRuns > botRuns) {
           stTop.w += 1;
           stBot.l += 1;
+          league.headToHead[topCode][botCode].push('○');
+          league.headToHead[botCode][topCode].push('●');
         } else if (botRuns > topRuns) {
           stBot.w += 1;
           stTop.l += 1;
+          league.headToHead[topCode][botCode].push('●');
+          league.headToHead[botCode][topCode].push('○');
         } else {
           stTop.t += 1;
           stBot.t += 1;
+          league.headToHead[topCode][botCode].push('△');
+          league.headToHead[botCode][topCode].push('△');
         }
       }
 
       function finalizeCurrentGame() {
         clearTimers();
-        const slot = currentSlot();
+        const slot = game.activeSlot || getNextScheduledSlot();
         const topScore = totalHalfRuns('top');
         const botScore = totalHalfRuns('bot');
-        const tCode = topTeamCode();
-        const bCode = botTeamCode();
+        const tCode = slot.topTeam;
+        const bCode = slot.botTeam;
 
-        slot.naraScore = game.playerIsTop ? topScore : botScore;
-        slot.oppScore = game.playerIsTop ? botScore : topScore;
+        const naraFinal = slot.naraIsTop ? topScore : botScore;
+        const oppFinal = slot.naraIsTop ? botScore : topScore;
+
+        slot.naraScore = naraFinal;
+        slot.oppScore = oppFinal;
         slot.played = true;
 
         applyMatchResultToStandings(tCode, topScore, bCode, botScore);
 
-        // 同節の他1カード（2チーム）をシミュレート（残り1チームは休養節）
         const simOther = simulateSideMatchup(slot.otherGame.top, slot.otherGame.bot);
         slot.otherGame = simOther;
 
-        // 奈良大が休養節となる2節分の他カードも最終節で消化して全5校を8試合に揃える
-        if (Array.isArray(slot.extraByeRoundGames)) {
-          slot.extraByeRoundGames.forEach(eg => {
-            simulateSideMatchup(eg.top, eg.bot);
-          });
+        const schedIdx = slot.gameNo - 1;
+        if (league.schedule[schedIdx]) {
+          league.schedule[schedIdx] = { ...slot };
         }
-
-        const naraFinal = slot.naraScore;
-        const oppFinal = slot.oppScore;
-        const oppName = ROSTERS[slot.opp].name;
-        const oppShort = ROSTERS[slot.opp].shortName;
 
         let outcome = '引き分け';
         if (naraFinal > oppFinal) {
-          outcome = (!game.playerIsTop && !game.isTop && game.inning === 9) ? 'サヨナラ勝利！' : '勝利！';
+          outcome = (!slot.naraIsTop && !game.isTop && game.inning === 9) ? 'サヨナラ勝利！' : '勝利！';
         } else if (oppFinal > naraFinal) {
           outcome = '敗戦…';
         }
@@ -2386,16 +3090,16 @@
         league.lastSummary = {
           gameNo: slot.gameNo,
           opp: slot.opp,
-          naraIsTop: game.playerIsTop,
+          naraIsTop: slot.naraIsTop,
           naraScore: naraFinal,
           oppScore: oppFinal,
           outcome,
-          otherGame: simOther,
+          other: simOther,
           byeTeam: slot.byeTeam
         };
 
-        league.currentIndex = Math.min(TOTAL_GAMES, league.currentIndex + 1);
-        saveLeague();
+        league.currentIndex = Math.min(TOTAL_GAMES, slot.gameNo);
+        league.inProgressGame = null;
 
         game.mode = 'GAMEOVER';
         game.resultOverlayOpen = true;
@@ -2403,33 +3107,47 @@
         game.ballFlight.active = false;
         game.throwRelay.active = false;
         resetFielders();
+        saveLeague();
 
         const resHeader = document.getElementById('resHeader');
         const resMain = document.getElementById('resMain');
         const oc1 = document.getElementById('otherCard1');
-        const byeEl = document.getElementById('byeTeamLine');
+        const byeLine = document.getElementById('byeTeamLine');
 
+        const isSeasonEnd = league.currentIndex >= TOTAL_GAMES;
+        const sortedFinal = computeSortedStandings();
+        const champTeamName = sortedFinal[0] ? ROSTERS[sortedFinal[0].code].name : '奈良大学';
+
+        const oppName = ROSTERS[slot.opp].name;
         if (resHeader) {
-          resHeader.textContent = `第${slot.gameNo}/8戦 試合結果（vs ${oppName} ${slot.cardGameNo}戦目）`;
+          resHeader.textContent = isSeasonEnd
+            ? `第${slot.gameNo}/8節 試合結果・全日程終了（🏆 ${champTeamName} 優勝！）`
+            : `第${slot.gameNo}/8節 試合結果（${slot.seriesKind}）`;
         }
         if (resMain) {
-          resMain.textContent = game.playerIsTop
-            ? `先攻 奈良大 ${naraFinal} - ${oppFinal} ${oppShort} 後攻 ： ${outcome}`
-            : `先攻 ${oppShort} ${oppFinal} - ${naraFinal} 奈良大 後攻 ： ${outcome}`;
+          const baseScoreText = slot.naraIsTop
+            ? `先攻 奈良大学 ${naraFinal} - ${oppFinal} ${oppName} 後攻 ： ${outcome}`
+            : `先攻 ${oppName} ${oppFinal} - ${naraFinal} 奈良大学 後攻 ： ${outcome}`;
+          resMain.textContent = isSeasonEnd
+            ? `${baseScoreText} ／ 🏆 ${champTeamName} 優勝！ 🏆`
+            : baseScoreText;
         }
-        if (oc1 && simOther) {
-          const oTopName = ROSTERS[simOther.top].name;
-          const oBotName = ROSTERS[simOther.bot].name;
-          oc1.textContent = `他カード: ${oTopName} ${simOther.topScore} - ${simOther.botScore} ${oBotName}`;
+        if (oc1) {
+          oc1.textContent = `他カード: ${ROSTERS[simOther.top].name} ${simOther.topScore} - ${simOther.botScore} ${ROSTERS[simOther.bot].name}`;
         }
-        if (byeEl && slot.byeTeam) {
-          const byeName = ROSTERS[slot.byeTeam].name;
-          byeEl.textContent = `今節休養: ${byeName}（試合なし）`;
+        if (byeLine) {
+          byeLine.textContent = `休養節: ${ROSTERS[slot.byeTeam].name}`;
         }
 
         switchView('field');
         updateUI();
-        setTicker(`第${slot.gameNo}/8戦終了 奈良大 ${naraFinal}-${oppFinal} ${oppShort}（${outcome}）`);
+        if (isSeasonEnd) {
+          SoundFX.homerunFanfare();
+          ConfettiFX.start(16000);
+          setTicker(`🏆 近畿学生3部 全8節終了！${champTeamName} 優勝！！ 🏆`);
+        } else {
+          setTicker(`第${slot.gameNo}/8節終了 奈良大 ${naraFinal}-${oppFinal} ${ROSTERS[slot.opp].shortName}（${outcome}）`);
+        }
       }
 
       // =====================================================================
@@ -2627,25 +3345,33 @@
         const offRoster = ROSTERS[offCode] || ROSTERS.NARA;
         const defRoster = ROSTERS[defCode] || ROSTERS.HIGASHI;
 
-        if (game.ballFlight.active && game.ballFlight.kind !== 'homerun') {
+        // ホームラン時は全野手が動かず見送り、通常打球は最も近い野手1人だけが落下・停止地点まで追いかける
+        if (game.ballFlight.active && !game.ballFlight.isHR && game.ballFlight.kind !== 'homerun') {
           const bf = game.ballFlight;
+          const finalTargetX = bf.roll ? bf.rollEndX : bf.endX;
+          const finalTargetY = bf.roll ? bf.rollEndY : bf.endY;
+
           let closestIdx = 0;
           let bestD = Infinity;
           game.fielders.forEach((f, idx) => {
-            const d = Math.hypot(f.x - bf.endX, f.y - bf.endY);
+            const d = Math.hypot(f.x - finalTargetX, f.y - finalTargetY);
             if (d < bestD) {
               bestD = d;
               closestIdx = idx;
             }
           });
-          game.fielders.forEach((f, idx) => {
-            if (idx === closestIdx) {
-              const tx = f.x + (bf.endX - f.x) * 0.42;
-              const ty = f.y + (bf.endY - f.y) * 0.42;
-              f.curX += (tx - f.curX) * 0.16;
-              f.curY += (ty - f.curY) * 0.16;
+
+          const chaser = game.fielders[closestIdx];
+          if (chaser) {
+            const dx = finalTargetX - chaser.curX;
+            const dy = finalTargetY - chaser.curY;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0.5) {
+              const step = Math.min(dist, Math.max(2.6 * 1.1, dist * 0.18 * 1.1));
+              chaser.curX += (dx / dist) * step;
+              chaser.curY += (dy / dist) * step;
             }
-          });
+          }
         }
 
         game.fielders.forEach(f => {
@@ -2907,16 +3633,16 @@
       }
 
       // =====================================================================
-      // 10. 入力ハンドリング
+      // 10. 入力ハンドリング（常時表示「試合開始」ボタンを含む）
       // =====================================================================
       function attachListeners() {
+        const headerStartBtn = document.getElementById('btnHeaderStart');
         const startGameBtn = document.getElementById('btnStartGame');
         const swingBtn = document.getElementById('btnSwing');
         const soundBtn = document.getElementById('btnSoundToggle');
         const nextBtn = document.getElementById('btnNextGame');
         const overlayNextBtn = document.getElementById('btnOverlayNext');
         const overlayStandingsBtn = document.getElementById('btnOverlayStandings');
-        const resetBtn = document.getElementById('btnResetSeason');
 
         const tabField = document.getElementById('tabField');
         const tabStandings = document.getElementById('tabStandings');
@@ -2927,11 +3653,18 @@
         const pillAllBat = document.getElementById('pillAllBat');
         const pillAllPit = document.getElementById('pillAllPit');
 
+        const onStartAction = () => {
+          if (guardDuplicateInput()) return;
+          SoundFX.ensureUnlocked();
+          league.inProgressGame = null;
+          prepareGameEntry();
+        };
+
+        if (headerStartBtn) {
+          headerStartBtn.addEventListener('click', onStartAction);
+        }
         if (startGameBtn) {
-          startGameBtn.addEventListener('click', () => {
-            if (guardDuplicateInput()) return;
-            prepareGameEntry();
-          });
+          startGameBtn.addEventListener('click', onStartAction);
         }
 
         if (swingBtn) {
@@ -2965,10 +3698,12 @@
 
         const goNextGame = () => {
           if (guardDuplicateInput()) return;
+          SoundFX.ensureUnlocked();
           game.resultOverlayOpen = false;
+          game.activeSlot = null;
+          league.inProgressGame = null;
           if (league.currentIndex >= TOTAL_GAMES) {
-            switchView('standings');
-            updateUI();
+            resetAllForNewLeague();
             return;
           }
           prepareGameEntry();
@@ -2976,20 +3711,12 @@
 
         if (nextBtn) nextBtn.addEventListener('click', goNextGame);
         if (overlayNextBtn) overlayNextBtn.addEventListener('click', goNextGame);
-
         if (overlayStandingsBtn) {
           overlayStandingsBtn.addEventListener('click', () => {
             if (guardDuplicateInput()) return;
             game.resultOverlayOpen = false;
             switchView('standings');
             updateUI();
-          });
-        }
-
-        if (resetBtn) {
-          resetBtn.addEventListener('click', () => {
-            if (guardDuplicateInput()) return;
-            resetLeagueSeason();
           });
         }
 
@@ -3037,17 +3764,25 @@
         try {
           loadLeague();
           attachListeners();
-          const slot = currentSlot();
+
+          if (league.inProgressGame && restoreInProgressGame(league.inProgressGame)) {
+            if (loopHandle !== null) cancelAnimationFrame(loopHandle);
+            loopHandle = requestAnimationFrame(tickLoop);
+            return;
+          }
+
+          const slot = getNextScheduledSlot();
           if (league.currentIndex >= TOTAL_GAMES) {
+            const sorted = computeSortedStandings();
+            const champName = sorted[0] ? ROSTERS[sorted[0].code].name : '奈良大学';
             game.mode = 'GAMEOVER';
             switchView('standings');
-            setTicker('近畿学生野球連盟3部 全8試合完走！順位表を確認できます');
+            ConfettiFX.start(12000);
+            setTicker(`🏆 近畿学生3部 全8試合終了！${champName} 優勝！！ 🏆`);
           } else if (league.currentIndex > 0) {
-            const oppName = ROSTERS[slot.opp].name;
-            setTicker(`第${slot.gameNo}/8戦 vs ${oppName}（奈良大:${slot.naraIsTop ? '先攻' : '後攻'}・試合開始を押してください）`);
+            setTicker(`第${slot.gameNo}/8節 vs${ROSTERS[slot.opp].name}（奈良大:${slot.naraIsTop ? '先攻' : '後攻'}・試合開始を押してください）`);
           } else {
-            const oppName = ROSTERS[slot.opp].name;
-            setTicker(`近畿学生3部 第1/8戦 vs ${oppName}（奈良大:${slot.naraIsTop ? '先攻' : '後攻'}）`);
+            setTicker(`近畿学生3部 第1/8節 vs${ROSTERS[slot.opp].name}（奈良大:先攻）`);
           }
           updateUI();
           if (loopHandle !== null) cancelAnimationFrame(loopHandle);
